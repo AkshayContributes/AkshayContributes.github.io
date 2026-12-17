@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Classes — Akshay's Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: light-dark(#ffffff, #0a0d18);
+            --ink: light-dark(#0b0d14, #e6e9f5);
+            --mut: light-dark(#4a5068, #9aa3c0);
+            --pale: light-dark(#eef2ff, #141b33);
+            --line: light-dark(#cfd7f3, #2a355c);
+            --cob: light-dark(#1240e0, #6d8bff);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.6 Inter, system-ui, sans-serif;
+        }
+
+        header {
+            background: #1240e0;
+            color: #fff;
+            padding: 36px 24px;
+        }
+
+        .wrap {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .back {
+            display: inline-block;
+            color: #dbe3ff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .back:hover {
+            color: #fff;
+        }
+
+        h1 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: clamp(28px, 4vw, 42px);
+            margin: 0 0 6px;
+            line-height: 1.1;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbe3ff;
+        }
+
+        main {
+            padding: 32px 24px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        li a {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--bg);
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        li a:hover {
+            border-color: var(--cob);
+            background: var(--pale);
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: 17px;
+        }
+
+        .date {
+            font: 500 13px "JetBrains Mono", monospace;
+            color: var(--mut);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="wrap">
+            <a class="back" href="/">← Home</a>
+            <h1>Class Notes</h1>
+            <p>Interactive notes and visualisers.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="wrap">
+            <ul>
+                <li>
+                    <a href="mergesort.html">
+                        <span class="title">Merge sort</span>
+                        <span class="date">14 Dec 2026</span>
+                    </a>
+                </li>
+                <!-- Add new notes by copying an <li> block below -->
+                <li>
+                    <a href="quicksort.html">
+                        <span class="title">Quick sort and comparators</span>
+                        <span class="date">16 Dec 2026</span>
+                    </a>
+                </li>
+
+
+                <!-- Example for your next note:
+        <li>
+          <a href="merge-sort.html">
+            <span class="title">Merge sort</span>
+            <span class="date">18 Dec 2026</span>
+          </a>
+        </li>
+        -->
+            </ul>
+        </div>
+    </main>
+</body>
+
+</html>
