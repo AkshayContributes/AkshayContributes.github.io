@@ -1,0 +1,823 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Contest 1</title>
+<meta name="claude:search" content="Interactive class notes on four contest problems: maximum sum decreasing subarray, trapping rain water, counting XOR pairs by bit, and counting overlapping intervals. Step-through visualisers, a bit table and a number line you can feed your own input. Java, Python and Go code with syntax notes; engineering-datasheet look with a cobalt title strip, and a print layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e6e9f5);--mut:light-dark(#4a5068,#9aa3c0);--pale:light-dark(#eef2ff,#141b33);--line:light-dark(#cfd7f3,#2a355c);--cob:light-dark(#1240e0,#6d8bff);--acc:#ff5a1f;--ok:light-dark(#d7e0ff,#1f2c62);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}.alt{background:var(--pale)}.alt .viz{background:var(--bg)}.alt .cap{background:var(--pale)}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.08;margin:0 0 .4em}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px;margin-top:1.4em}
+p{max-width:68ch}code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--cob)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font:16px var(--mono);min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:#1240e0;color:#fff}header h1{font-size:clamp(32px,5vw,52px);margin:0 0 10px}header p{margin:0;color:#dbe3ff;font-size:17px}
+nav{display:flex;gap:8px;margin-top:22px;padding-bottom:4px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border:1px solid #ffffff55;border-radius:999px}nav a:hover{background:#ffffff22}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.viz{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2vw,22px)}
+.lbl{font:600 13px Inter,sans-serif;color:var(--mut);margin:14px 0 6px}.lbl:first-child{margin-top:0}
+.cells{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:18px}.cells.ix{padding-top:16px}
+.c{position:relative;min-width:38px;height:40px;padding:0 5px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg);font:600 15px var(--mono);border-radius:5px;transition:background .2s}
+.c.on{background:var(--acc);border-color:var(--acc);color:#fff}.c.ok{background:var(--ok);border-color:var(--cob)}
+.c.pv{border:2px solid var(--acc);color:var(--acc)}.c.e{background:transparent;border-style:dashed}
+.c.L{box-shadow:inset 0 -4px 0 var(--cob)}.c.R{box-shadow:inset 0 -4px 0 var(--acc)}.c.x{opacity:.4}
+.c[data-p]::after{content:attr(data-p);position:absolute;top:calc(100% + 1px);font:700 12px var(--mono);color:var(--acc);white-space:nowrap}
+.c[data-x]::before{content:attr(data-x);position:absolute;bottom:calc(100% + 1px);font:500 12px var(--mono);color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.ctl [data-a=play]{background:var(--cob);color:#fff;border-color:var(--cob);min-width:90px}
+.pos{font:500 14px var(--mono);color:var(--mut);margin-left:auto}
+.cap{min-height:3.2em;margin:12px 0 0;padding:10px 12px;background:var(--bg);border-left:4px solid var(--acc);border-radius:0 6px 6px 0;font-size:15px;max-width:none}
+.row2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row2 input{flex:1 1 220px;width:auto}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pre button{min-height:36px;font-size:14px;padding:0 12px}
+.pre button[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}
+.err{color:var(--acc);font-size:14px;margin:6px 0 0;min-height:1.2em}
+.notes ul,.notes ol{padding-left:20px;margin:.4em 0}.notes li{margin:.35em 0}
+.key{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:15px}
+.key b{font:700 22px "Space Grotesk",sans-serif;color:var(--cob)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:4px}
+.legend i{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.code{margin-top:28px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:8px;background:var(--pale);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{min-height:38px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}.tabs .cp{margin-left:auto}
+.code pre{margin:0;padding:16px 18px;font:14px/1.6 var(--mono);background:var(--bg)}
+.why{margin:0;padding:12px 18px 16px 36px;background:var(--pale);border-top:1px solid var(--line);font-size:15px}.why li{margin:.4em 0;max-width:90ch}
+.alt .code .tabs,.alt .why{background:var(--pale)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin:4px 0 12px;font-size:14px;color:var(--mut)}.stats b{font:700 20px "Space Grotesk",sans-serif;color:var(--cob);margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font:600 14px Inter,sans-serif;color:var(--mut)}
+td.k{background:var(--ok);font-weight:600}.code pre{tab-size:4}.ctl button{padding:0 14px}
+.sky{display:flex;gap:3px;border-bottom:0}
+.col{flex:1 1 0;display:grid;justify-items:center;font:600 14px var(--mono)}.col small{font:500 12px var(--mono);color:var(--mut)}
+.air{width:100%;height:170px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:2px solid var(--ink)}
+.air i{display:block;width:100%;font-style:normal}.bd{background:var(--mut)}.max .bd{background:var(--acc)}
+.wt{background:var(--cob);display:grid!important;place-items:center;color:var(--bg);overflow:hidden}
+.cur .air{outline:3px solid var(--acc);outline-offset:1px}.cur>span{color:var(--acc)}
+.tr{font-family:var(--mono);font-size:14px}.tr td,.tr th{padding:6px 10px}.tr td.k{color:var(--ink)}
+.bits{font-family:var(--mono);width:auto;min-width:60%}.bits th,.bits td{text-align:center;padding:6px 12px}.bits .hit{background:var(--ok);color:var(--ink)}.bits td b{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px}.none{color:var(--mut);font-size:14px}
+.big{font:700 26px "Space Grotesk",sans-serif;color:var(--cob);margin:6px 0}
+.pairs{display:grid;gap:6px;font:14px var(--mono)}.cols{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.pairs div{padding:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:5px}
+.pairs .yes{border-color:var(--cob)}.pairs div.no{color:var(--mut)}.pairs .yes b{color:var(--acc)}
+.pairs button{font:14px var(--mono);text-align:left;padding:6px 12px}.pairs button[aria-pressed=true]{background:var(--ok);border-color:var(--cob)}.pairs .no b{color:var(--mut)}
+.line{position:relative;padding-bottom:26px}.lane{position:relative;height:50px}.lane.dim{opacity:.35}
+.nm{position:absolute;z-index:3;top:2px;left:4%;font:600 13px var(--mono)}
+.seg{position:absolute;top:34px;height:4px;background:var(--cob)}.dot{position:absolute;top:29px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--cob);border:3px solid var(--cob);z-index:2}.dot.o{background:var(--bg)}
+.ov{position:absolute;top:22px;bottom:26px;background:#ff5a1f33;border-inline:2px solid var(--acc);min-width:4px;z-index:1}
+.axis{position:absolute;left:0;right:0;bottom:0;height:22px;border-top:1px solid var(--line)}.axis span{position:absolute;transform:translateX(-50%);font:500 12px/22px var(--mono);color:var(--mut)}
+details{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:0 18px;background:var(--bg)}
+summary{font:600 17px "Space Grotesk",sans-serif;padding:14px 0;cursor:pointer}summary:focus-visible{outline:3px solid var(--acc)}details[open]{padding-bottom:18px}details .code{margin-top:12px}
+#recap td:first-child{font-weight:600}#recap tbody tr:nth-child(odd) td{background:var(--pale)}
+@media(max-width:600px){.ctl{gap:6px}.ctl button{padding:0 10px}.ctl [data-a=play]{min-width:68px}#recap table{min-width:620px}.bits th,.bits td{padding:6px 8px}}
+@media print{
+@page{margin:12mm}
+#rain,#xor,#intervals,#recap{break-before:page}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root,:root[data-theme]{color-scheme:light!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact;transition:none!important}
+body{font-size:12.5px}.band{padding:18px 14px}header h1{font-size:30px}header p{font-size:14px}h2{font-size:22px}h3{font-size:15px}
+nav,.site-footer,.ctl,.row2,.pre:not(#xBits),.err,.tabs{display:none!important}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.code{overflow:visible}.code pre{white-space:pre-wrap;font-size:11px;padding:10px 12px}.why{font-size:12px}
+.viz,.cap,.key,.pairs div,.pairs button,tr,li,.code pre{break-inside:avoid}h2,h3,summary{break-after:avoid}
+.cap,table,.tr,.key{font-size:12px}.scroll{overflow:visible}.bits th,.bits td{padding:4px 5px}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>DSA Contest 1: arrays, hashing, bit manipulation</h1>
+  <p>Four contest problems. Each gets fast once you find the one thing to carry through the loop: a running sum, a running maximum, a count per bit, or a pair of endpoints. Class of 21 Dec 2026.</p>
+  <nav class="scroll"><a href="#dishes">Decreasing dishes</a><a href="#rain">Rain water</a><a href="#xor">XOR pairs</a><a href="#intervals">Overlapping intervals</a><a href="#recap">Recap</a></nav>
+</div></header>
+
+<section class="band" id="dishes"><div class="in">
+  <h2>Decreasing dishes: extend the run or start a new one</h2>
+  <p>Given N positive ingredient weights, find the maximum sum of a subarray whose weights are strictly decreasing. For {5, 4, 2, 7, 13} the runs are 5 + 4 + 2 = 11, then 7, then 13, so the answer is 13.</p>
+  <div class="grid">
+    <div class="viz" id="vDish">
+      <div class="stats"><span><b id="dS">0</b>sum of current run</span><span><b id="dA">0</b>ans so far</span></div>
+      <div class="lbl">A (index above; shaded = current run, outlined = best finished run)</div><div class="cells ix" id="dC"></div>
+      <p class="cap"></p>
+      <div class="ctl"><button data-a="reset">Reset</button><button data-a="prev">Back</button><button data-a="play">Play</button><button data-a="next">Step</button><span class="pos"></span></div>
+      <div class="row2"><input id="inDish" value="5, 4, 2, 7, 13" aria-label="Ingredient weights"><button id="goDish">Load</button></div>
+      <div class="pre"><button data-c="5, 4, 2, 7, 13">Class example</button><button data-c="3, 9, 6, 5, 1, 8, 7">Best in the middle</button><button data-c="9, 7, 4, 2">All decreasing</button><button data-c="6, 6, 6">Equal weights</button></div>
+      <p class="err" id="errDish"></p>
+    </div>
+    <div class="notes">
+      <h3 style="margin-top:0">Read the constraints first</h3>
+      <ol>
+        <li>N ≤ 10⁵, so aim for O(N) or O(N log N). An O(N²) scan of every subarray is about 10¹⁰ steps.</li>
+        <li>A subarray keeps its order, so the array cannot be reordered. That makes sorting useless and leaves a single pass.</li>
+      </ol>
+      <h3>Why one pass is enough</h3>
+      <p>Weights are never negative, so a longer decreasing run never has a smaller sum. Only complete runs matter, and each element belongs to exactly one of them.</p>
+      <h3>The line people forget</h3>
+      <p><code>ans</code> is updated only when a run breaks. The last run has nothing after it to break it, so the return must be <code>max(ans, sum)</code>. In the class example the winning 13 is that last run: returning <code>ans</code> alone gives 11.</p>
+      <div class="key"><b>O(N)</b><span>time: one comparison per element</span><b>O(1)</b><span>extra space: two variables</span></div>
+    </div>
+  </div>
+  <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static int maxDecreasingSum(int[] A) {
+    int sum = A[0], ans = A[0];              // the run ending at index 0
+    for (int i = 1; i &lt; A.length; i++) {
+        if (A[i] &lt; A[i - 1]) {
+            sum += A[i];                     // still strictly decreasing: extend the run
+        } else {                             // A[i] &gt;= A[i-1]: the run is over
+            ans = Math.max(ans, sum);        // bank the finished run
+            sum = A[i];                      // a new run starts here
+        }
+    }
+    return Math.max(ans, sum);               // the last run never reached the else branch
+}</code></pre>
+<pre data-lg="py" hidden><code>def max_decreasing_sum(a: list[int]) -&gt; int:
+    run = ans = a[0]                      # the run ending at index 0
+    for prev, cur in zip(a, a[1:]):       # neighbouring pairs
+        if cur &lt; prev:
+            run += cur                    # still strictly decreasing: extend the run
+        else:
+            ans = max(ans, run)           # bank the finished run
+            run = cur                     # a new run starts here
+    return max(ans, run)                  # the last run was never banked</code></pre>
+<pre data-lg="go" hidden><code>func maxDecreasingSum(a []int) int {
+	sum, ans := a[0], a[0] // the run ending at index 0
+	for i := 1; i &lt; len(a); i++ {
+		if a[i] &lt; a[i-1] {
+			sum += a[i] // still strictly decreasing: extend the run
+		} else {
+			ans = max(ans, sum) // bank the finished run
+			sum = a[i]          // a new run starts here
+		}
+	}
+	return max(ans, sum) // the last run was never banked
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li><code>Math.max(ans, sum)</code> replaces an <code>if (sum &gt; ans) ans = sum;</code>. Both cost the same; the call states the intent.</li>
+      <li><code>int</code> is safe because the problem caps the total at 10⁹, below the int limit of about 2.147 × 10⁹. Without that promise, use <code>long</code>.</li>
+      <li>Alternative: update <code>ans</code> on every iteration, so no final <code>max</code> is needed. That is harder to get wrong. The class version does less work inside the loop.</li>
+      <li>Backend note: the loop needs only the previous value and two totals, so the same logic works on a stream of events that never fits in memory.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li><code>zip(a, a[1:])</code> yields (a[0], a[1]), (a[1], a[2]) and so on, which avoids index arithmetic. The slice copies the list, so this uses O(N) extra memory; <code>itertools.pairwise(a)</code> (Python 3.10+) does the same without the copy.</li>
+      <li><code>run = ans = a[0]</code> binds both names to the same value. That is safe for integers because they are immutable; with a list, both names would share one object.</li>
+      <li>The variable is called <code>run</code> because <code>sum</code> would hide the built-in function.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>sum, ans := a[0], a[0]</code> declares two variables and infers their type. The alternative <code>var sum int = a[0]</code> is longer; use <code>var</code> when you want the zero value or a different type.</li>
+      <li><code>max</code> is a built-in since Go 1.21. Older code writes an <code>if</code> or uses <code>math.Max</code>, which works only on <code>float64</code> and needs conversions.</li>
+      <li><code>for</code> is Go's only loop keyword. An index loop fits here because each step needs <code>a[i-1]</code>; <code>for i, v := range a</code> is better when you need only the current element.</li>
+      <li><code>a[0]</code> on an empty slice panics. The problem guarantees N ≥ 1; in a service, check <code>len(a) == 0</code> first and return an error.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band alt" id="rain"><div class="in">
+  <h2>Rain water trapping: split at the tallest building</h2>
+  <p>Water above a building rises to the lower of the tallest building on its left and the tallest on its right. Walk towards the overall tallest building and the far side is always high enough, so only the near side's maximum matters.</p>
+  <div class="grid">
+    <div class="viz" id="vRain">
+      <div class="stats"><span><b id="rL">0</b>leftMax</span><span><b id="rR">0</b>rightMax</span><span><b id="rW">0</b>water</span></div>
+      <div class="sky" id="rSky"></div>
+      <div class="legend"><span><i style="background:var(--mut)"></i>building</span><span><i style="background:var(--cob)"></i>water</span><span><i style="background:var(--acc)"></i>tallest building</span></div>
+      <p class="cap"></p>
+      <div class="ctl"><button data-a="reset">Reset</button><button data-a="prev">Back</button><button data-a="play">Play</button><button data-a="next">Step</button><span class="pos"></span></div>
+      <div class="row2"><input id="inRain" value="0, 1, 2, 1, 0, 1, 3, 2, 1, 2, 1" aria-label="Building heights"><button id="goRain">Load</button></div>
+      <div class="pre"><button data-c="0, 1, 2, 1, 0, 1, 3, 2, 1, 2, 1">Class example</button><button data-c="5, 0, 0, 0, 5">Two equal towers</button><button data-c="1, 2, 3, 4">Rising: no water</button><button data-c="4, 2, 0, 3, 2, 5">Tallest at the end</button></div>
+      <p class="err" id="errRain"></p>
+    </div>
+    <div class="notes">
+      <h3 style="margin-top:0">The algorithm</h3>
+      <ol>
+        <li>Find the building with the maximum height and store its index.</li>
+        <li>From i = 0 up to that index, track <code>leftMax</code> and add <code>leftMax - A[i]</code>.</li>
+        <li>From i = n − 1 down to that index, track <code>rightMax</code> and add <code>rightMax - A[i]</code>.</li>
+      </ol>
+      <h3>Trace table</h3>
+      <table class="tr"><thead><tr><th>i</th><th>A[i]</th><th id="rTh">leftMax</th><th>Water added</th></tr></thead><tbody id="rTab"></tbody></table>
+      <p>In the class example the left side holds 1 + 2 + 1 = 4 and the right side holds 1, for a total of 5.</p>
+      <div class="key"><b>O(N)</b><span>time: one pass to find the peak, one to add water</span><b>O(1)</b><span>extra space</span></div>
+    </div>
+  </div>
+  <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static int trap(int[] A) {
+    int maxH = 0, maxHIndex = -1;                    // 1. find the tallest building
+    for (int i = 0; i &lt; A.length; i++) {
+        if (A[i] &gt; maxH) { maxH = A[i]; maxHIndex = i; }
+    }
+
+    int leftMax = 0, rightMax = 0, water = 0;
+    for (int i = 0; i &lt; maxHIndex; i++) {            // 2. left side, walking towards it
+        leftMax = Math.max(leftMax, A[i]);
+        water += leftMax - A[i];
+    }
+    for (int j = A.length - 1; j &gt; maxHIndex; j--) { // 3. right side, walking towards it
+        rightMax = Math.max(rightMax, A[j]);
+        water += rightMax - A[j];
+    }
+    return water;
+}</code></pre>
+<pre data-lg="py" hidden><code>def trap(a: list[int]) -&gt; int:
+    max_h, max_i = 0, -1                      # 1. find the tallest building
+    for i, h in enumerate(a):
+        if h &gt; max_h:
+            max_h, max_i = h, i
+
+    left_max = right_max = water = 0
+    for i in range(max_i):                    # 2. left side, walking towards it
+        left_max = max(left_max, a[i])
+        water += left_max - a[i]
+    for j in range(len(a) - 1, max_i, -1):    # 3. right side, walking towards it
+        right_max = max(right_max, a[j])
+        water += right_max - a[j]
+    return water</code></pre>
+<pre data-lg="go" hidden><code>func trap(a []int) int {
+	maxH, maxI := 0, -1 // 1. find the tallest building
+	for i, h := range a {
+		if h &gt; maxH {
+			maxH, maxI = h, i
+		}
+	}
+
+	leftMax, rightMax, water := 0, 0, 0
+	for i := 0; i &lt; maxI; i++ { // 2. left side, walking towards it
+		leftMax = max(leftMax, a[i])
+		water += leftMax - a[i]
+	}
+	for j := len(a) - 1; j &gt; maxI; j-- { // 3. right side, walking towards it
+		rightMax = max(rightMax, a[j])
+		water += rightMax - a[j]
+	}
+	return water
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li>The loops stop before <code>maxHIndex</code>. The tallest building holds no water, so including it (as the class's right-hand loop does) only adds 0.</li>
+      <li>The class's Python right-hand loop runs to <code>maxHIndex-1</code>, so with an empty array it reads <code>A[-1]</code> and crashes. Stopping at the peak also fixes that.</li>
+      <li>Alternative 1: precomputed <code>leftMax[]</code> and <code>rightMax[]</code> arrays. Easiest to explain, but O(N) space.</li>
+      <li>Alternative 2: two pointers moving inward. One pass and O(1) space, but the reason it is correct is harder to see. Splitting at the peak keeps O(1) space with simpler reasoning.</li>
+      <li>Backend note: every version needs the full array, because the last building can change the answer for the first. This one does not stream.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li><code>enumerate(a)</code> yields index and value together, replacing <code>range(len(a))</code> plus a lookup.</li>
+      <li><code>range(len(a) - 1, max_i, -1)</code> counts down and excludes its stop value, so it ends just before the peak. The class version stops at <code>maxHIndex-1</code>, which includes the peak (adds 0) and crashes on an empty list.</li>
+      <li>The class ran this on Python 2.7, where <code>range</code> builds a whole list, so space was really O(N) there. In Python 3 it is lazy and the O(1) claim holds.</li>
+      <li>Alternatives: <code>itertools.accumulate(a, max)</code> gives the prefix maximums in one line at O(N) space; two pointers do it in one pass.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>for i, h := range a</code> gives index and value. Write <code>for _, h := range a</code> to drop the index: Go refuses to compile unused variables.</li>
+      <li><code>maxH, maxI = h, i</code> uses <code>=</code> because the variables already exist. Writing <code>:=</code> inside the <code>if</code> would create new ones that vanish at the closing brace, a common Go bug called shadowing.</li>
+      <li>A nil or empty slice has <code>len(a) == 0</code> and all three loops are skipped, so no special case is needed.</li>
+      <li><code>j--</code> is a statement in Go, not an expression, so <code>x = j--</code> does not compile.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="xor"><div class="in">
+  <h2>XOR pairs: multiply the set count by the unset count</h2>
+  <p>For each B[i], count the pairs (Aᵢ, Aⱼ) whose XOR has bit number B[i] set. XOR gives 1 only when the two bits differ, so every such pair takes one number with the bit set and one with it unset.</p>
+  <div class="grid">
+    <div class="viz" id="vXor">
+      <div class="lbl" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px"><span>Bit to check, B[i]</span><span class="pre" id="xBits" style="margin:0"></span></div>
+      <div class="scroll"><table class="bits" id="xTab"></table></div>
+      <div class="two"><div><div class="lbl" id="xSl"></div><div class="cells" id="xS"></div></div><div><div class="lbl" id="xUl"></div><div class="cells" id="xU"></div></div></div>
+      <p class="big" id="xRes"></p>
+      <div class="lbl">Every pair, checked by XOR</div><div class="pairs cols" id="xPairs"></div>
+      <div class="row2"><input id="inXor" value="1, 2, 3, 4" aria-label="Numbers in A"><button id="goXor">Load</button></div>
+      <div class="pre"><button data-c="1, 2, 3, 4">Class example</button><button data-c="2, 4, 6, 8, 7, 9, 11">4 even, 3 odd</button><button data-c="5, 5, 5">All the same</button></div>
+      <p class="err" id="errXor"></p>
+    </div>
+    <div class="notes">
+      <h3 style="margin-top:0">Why it is a multiplication</h3>
+      <p>With 3 boys (A, B, C) and 4 girls (D, E, F, G), each boy can pair with each girl: 3 × 4 = 12 pairs. The two bit groups work the same way.</p>
+      <p>For bit 0, {2, 4, 6, 8} have it unset and {7, 9, 11} have it set, which gives 4 × 3 = 12 pairs. Pairs inside one group, such as (2, 6), never count: equal bits cancel to 0.</p>
+      <p>For the class input A = [1, 2, 3, 4] and B = [0, 1], both bits split the numbers 2 and 2, so the result is [4, 4].</p>
+      <h3>Does it fit the constraints?</h3>
+      <p>N ≤ 4 × 10⁴ and Q ≤ 100 queries, so Q × N is at most 4 × 10⁶ steps, which is comfortable. The notes round N to 10⁴ and write 10⁶; the conclusion is the same. Checking every pair instead would take about 8 × 10⁸ XORs per query.</p>
+      <div class="key"><b>O(Q × N)</b><span>time for the class version</span><b>O(1)</b><span>extra space beyond the result</span></div>
+    </div>
+  </div>
+  <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static int[] countPairs(int[] A, int[] B) {
+    int[] res = new int[B.length];
+    for (int i = 0; i &lt; B.length; i++) {
+        int bi = B[i];
+        int setCount = 0, unsetCount = 0;        // initialise both
+        for (int a : A) {
+            if ((a &amp; (1 &lt;&lt; bi)) == 0) unsetCount++;
+            else                      setCount++;
+        }
+        res[i] = setCount * unsetCount;          // one from each group
+    }
+    return res;
+}</code></pre>
+<pre data-lg="py" hidden><code>def count_pairs(a: list[int], b: list[int]) -&gt; list[int]:
+    res = []
+    for bit in b:
+        set_count = sum((x &gt;&gt; bit) &amp; 1 for x in a)   # how many have this bit on
+        res.append(set_count * (len(a) - set_count)) # one from each group
+    return res</code></pre>
+<pre data-lg="go" hidden><code>func countPairs(a, b []int) []int {
+	res := make([]int, len(b))
+	for i, bit := range b {
+		set := 0
+		for _, x := range a {
+			set += x &gt;&gt; bit &amp; 1 // adds 1 when the bit is on, else 0
+		}
+		res[i] = set * (len(a) - set) // one from each group
+	}
+	return res
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li>The class line <code>int setCount, unsetCount = 0;</code> initialises only <code>unsetCount</code>. Java then rejects <code>setCount += 1</code> with "might not have been initialized", so each one needs its own <code>= 0</code>.</li>
+      <li><code>1 &lt;&lt; bi</code> is a number with only bit <code>bi</code> on, and <code>&amp;</code> keeps just that bit. The inner parentheses are required: in Java <code>==</code> binds tighter than <code>&amp;</code>.</li>
+      <li>Compare with <code>== 0</code>, not <code>&gt; 0</code>: for bit 31 the mask is negative.</li>
+      <li>The product is at most 20,000 × 20,000 = 4 × 10⁸, which fits in an <code>int</code>. Above roughly 92,000 numbers it would need <code>long</code>.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li><code>(x &gt;&gt; bit) &amp; 1</code> moves the wanted bit to position 0 and keeps only it, giving 0 or 1. Those can be summed directly, so no if-else is needed.</li>
+      <li>The generator inside <code>sum(...)</code> never builds a list. <code>sum(1 for x in a if x &gt;&gt; bit &amp; 1)</code> is an equivalent that reads as a filter.</li>
+      <li>The unset count is <code>len(a) - set_count</code>, so one counter is enough.</li>
+      <li>Python integers do not overflow, so the product needs no size check.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>make([]int, len(b))</code> allocates a slice of that length filled with zeros. Since the size is known, assigning by index is simpler than growing it with <code>append</code>.</li>
+      <li><code>x &gt;&gt; bit &amp; 1</code> needs no parentheses: in Go <code>&gt;&gt;</code> and <code>&amp;</code> have the same precedence and run left to right, and gofmt leaves it like this. Java and Python also shift first.</li>
+      <li><code>x &amp; (1 &lt;&lt; bit) != 0</code> is the mask alternative. Shifting is chosen because the 0 or 1 can be added directly; Go does not convert a bool to an int.</li>
+      <li><code>func countPairs(a, b []int) []int</code>: parameters of the same type share one type name, and the return type comes last.</li>
+    </ul>
+  </div>
+  <details>
+    <summary>Homework from class: bring it down to O(Q + N)</summary>
+    <p>There are only 32 possible bits, so count the set numbers for all of them once. Each query then becomes a table lookup. The time is O(32 × N + Q), and because 32 is a constant that is O(N + Q). The table takes 32 integers. Try it yourself before reading the code.</p>
+    <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static int[] countPairsFast(int[] A, int[] B) {
+    int[] setCount = new int[32];                // setCount[b] = numbers with bit b on
+    for (int a : A)
+        for (int b = 0; b &lt; 32; b++)
+            setCount[b] += (a &gt;&gt; b) &amp; 1;
+
+    int[] res = new int[B.length];
+    for (int i = 0; i &lt; B.length; i++) {         // each query is now a lookup
+        int s = setCount[B[i]];
+        res[i] = s * (A.length - s);
+    }
+    return res;
+}</code></pre>
+<pre data-lg="py" hidden><code>def count_pairs_fast(a: list[int], b: list[int]) -&gt; list[int]:
+    set_count = [sum((x &gt;&gt; bit) &amp; 1 for x in a) for bit in range(32)]
+    return [set_count[bit] * (len(a) - set_count[bit]) for bit in b]</code></pre>
+<pre data-lg="go" hidden><code>func countPairsFast(a, b []int) []int {
+	var setCount [32]int // setCount[bit] = numbers with that bit on
+	for _, x := range a {
+		for bit := range setCount {
+			setCount[bit] += x &gt;&gt; bit &amp; 1
+		}
+	}
+	res := make([]int, len(b))
+	for i, bit := range b { // each query is now a lookup
+		res[i] = setCount[bit] * (len(a) - setCount[bit])
+	}
+	return res
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li>This trades 32 integers of memory for query time: a hundred queries or a million cost the same preparation.</li>
+      <li>Backend note: this is precomputing an aggregate. It pays off when reads far outnumber writes, and adding one number to A only touches 32 counters.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li>The list comprehension builds the table and the second one answers the queries from it.</li>
+      <li>For large inputs a NumPy version, <code>((arr[:, None] &gt;&gt; np.arange(32)) &amp; 1).sum(axis=0)</code>, moves the loop into C at the cost of a dependency.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>var setCount [32]int</code> is an array: its size is part of the type and it starts zeroed. A <code>make([]int, 32)</code> slice would also work; the array fits because the size never changes.</li>
+      <li><code>for bit := range setCount</code> with one variable gives only the index.</li>
+      <li>Backend note: to share these counters between goroutines, protect them with a <code>sync.RWMutex</code> or keep them as atomics. Concurrent writes to a plain array are a data race.</li>
+    </ul>
+  </div>
+  </details>
+</div></section>
+
+<section class="band alt" id="intervals"><div class="in">
+  <h2>Overlapping intervals: farthest start ≤ nearest end</h2>
+  <p>Count the pairs of intervals whose intersection is not empty. Each row is [type, start, end], and the type says which endpoints belong to the interval.</p>
+  <div class="grid">
+    <div class="viz" id="vIv">
+      <div class="lbl">Number line (filled dot = included, hollow dot = excluded)</div>
+      <div class="line" id="iLine"></div>
+      <p class="cap" id="iCap"></p>
+      <div class="lbl">Pick a pair to see its overlap</div><div class="pairs" id="iPairs"></div>
+      <p class="big" id="iRes"></p>
+      <div class="row2"><input id="inIv" value="[1, 1, 2], [2, 2, 3], [3, 2, 4]" aria-label="Intervals as type, start, end"><button id="goIv">Load</button></div>
+      <div class="pre"><button data-c="[1, 1, 2], [2, 2, 3], [3, 2, 4]">Class example 1</button><button data-c="[1, 1, 2], [2, 3, 4]">Class example 2</button><button data-c="[1, 5, 9], [1, 3, 4]">No overlap</button><button data-c="[1, 13, 17], [1, 9, 15]">Overlap 13 to 15</button></div>
+      <p class="err" id="errIv"></p>
+    </div>
+    <div class="notes">
+      <h3 style="margin-top:0">Turn four types into one</h3>
+      <table class="tr"><thead><tr><th>Type</th><th>Interval</th><th>Stored as</th></tr></thead><tbody>
+        <tr><td>1</td><td>[s, e]</td><td>s, e</td></tr><tr><td>2</td><td>[s, e)</td><td>s, e − 0.1</td></tr><tr><td>3</td><td>(s, e]</td><td>s + 0.1, e</td></tr><tr><td>4</td><td>(s, e)</td><td>s + 0.1, e − 0.1</td></tr>
+      </tbody></table>
+      <p>Endpoints are integers, so moving an excluded one inward by 0.1 never jumps past another endpoint. After that every interval is closed and a single test covers all types.</p>
+      <h3>The test</h3>
+      <p>The overlap of two intervals starts at the farthest start and stops at the nearest end. It exists only if <code>max(s1, s2) &lt;= min(e1, e2)</code>.</p>
+      <ul>
+        <li>(5, 9) and (3, 4): max start 5, min end 4. Start &gt; end, so there is no overlap.</li>
+        <li>(13, 17) and (9, 15): max start 13, min end 15. They overlap from 13 to 15.</li>
+      </ul>
+      <div class="key"><b>O(N²)</b><span>time: N ≤ 1000, so about 5 × 10⁵ pairs</span><b>O(N)</b><span>space for the adjusted endpoints</span></div>
+    </div>
+  </div>
+  <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static int countOverlaps(int[][] A) {
+    int n = A.length;
+    double[] l = new double[n], r = new double[n];
+    for (int i = 0; i &lt; n; i++) {
+        int type = A[i][0];
+        l[i] = A[i][1];
+        r[i] = A[i][2];
+        if (type == 3 || type == 4) l[i] += 0.1;     // start excluded: nudge it right
+        if (type == 2 || type == 4) r[i] -= 0.1;     // end excluded: nudge it left
+    }
+
+    int ans = 0;
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++)              // j &gt; i: each pair once
+            if (Math.max(l[i], l[j]) &lt;= Math.min(r[i], r[j])) ans++;
+    return ans;
+}</code></pre>
+<pre data-lg="py" hidden><code>from itertools import combinations
+
+def count_overlaps(a: list[list[int]]) -&gt; int:
+    spans = []
+    for kind, start, end in a:
+        s = start + 0.1 if kind in (3, 4) else start   # start excluded: nudge it right
+        e = end - 0.1 if kind in (2, 4) else end       # end excluded: nudge it left
+        spans.append((s, e))
+
+    return sum(max(s1, s2) &lt;= min(e1, e2)
+               for (s1, e1), (s2, e2) in combinations(spans, 2))</code></pre>
+<pre data-lg="go" hidden><code>type span struct{ s, e float64 }
+
+func countOverlaps(a [][3]int) int {
+	spans := make([]span, 0, len(a))
+	for _, row := range a {
+		sp := span{float64(row[1]), float64(row[2])}
+		switch row[0] {
+		case 2:
+			sp.e -= 0.1 // end excluded: nudge it left
+		case 3:
+			sp.s += 0.1 // start excluded: nudge it right
+		case 4:
+			sp.s += 0.1
+			sp.e -= 0.1
+		}
+		spans = append(spans, sp)
+	}
+
+	ans := 0
+	for i, p := range spans {
+		for _, q := range spans[i+1:] { // only later ones: each pair once
+			if max(p.s, q.s) &lt;= min(p.e, q.e) {
+				ans++
+			}
+		}
+	}
+	return ans
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li>Two separate <code>if</code>s replace the class's three-way else-if: type 4 simply matches both, so its case is not written twice.</li>
+      <li><code>double</code> keeps about 15 to 16 significant digits, so 10⁹ + 0.1 is still distinct from 10⁹. A <code>float</code> would lose the 0.1 and give wrong answers.</li>
+      <li><code>j = i + 1</code> visits each pair once and never pairs an interval with itself.</li>
+      <li>Backend note: calendars and bookings use the half-open type 2, [start, end), so back-to-back slots do not clash. PostgreSQL has this built in: range types with the <code>&amp;&amp;</code> overlap operator and an exclusion constraint that blocks double bookings.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li><code>for kind, start, end in a</code> unpacks each row into names, clearer than <code>row[0]</code>, <code>row[1]</code>, <code>row[2]</code>.</li>
+      <li><code>combinations(spans, 2)</code> yields each unordered pair once, replacing the nested loops. It is lazy, so the pairs are never all in memory.</li>
+      <li><code>sum()</code> over comparisons counts the true ones, because <code>True</code> is 1.</li>
+      <li><code>x if cond else y</code> is a conditional expression, Python's version of <code>?:</code>.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>type span struct{ s, e float64 }</code> keeps a start and its end together. Two parallel slices, as in the class code, also work but can drift out of step.</li>
+      <li><code>[][3]int</code> is a slice of fixed three-element arrays, so a row of the wrong length cannot exist. A <code>[][]int</code> would allow that and allocate each row separately.</li>
+      <li>Go's <code>switch</code> does not fall through, so there is no <code>break</code>. You would write <code>fallthrough</code> to ask for it.</li>
+      <li><code>make([]span, 0, len(a))</code> means length 0 with room for all of them, so <code>append</code> never reallocates.</li>
+      <li><code>float64(row[1])</code> is explicit because Go never converts number types for you.</li>
+    </ul>
+  </div>
+  <details>
+    <summary>Beyond the class: O(N log N) by counting the pairs that do not overlap</summary>
+    <p>Two intervals are disjoint exactly when one ends before the other starts. Sort starts and ends separately. For each start, count the ends that come before it; the sum is the number of disjoint pairs. Subtract it from N(N − 1)/2. This version also doubles every endpoint, so the nudge is the integer 1 and no floating point is needed.</p>
+    <div class="code">
+    <div class="tabs"><button data-lang="java" aria-pressed="true">Java</button><button data-lang="py" aria-pressed="false">Python</button><button data-lang="go" aria-pressed="false">Go</button><button class="cp">Copy</button></div>
+<pre data-lg="java"><code>static long countOverlapsFast(int[][] A) {
+    int n = A.length;
+    int[] s = new int[n], e = new int[n];
+    for (int i = 0; i &lt; n; i++) {
+        int type = A[i][0];
+        s[i] = 2 * A[i][1] + (type &gt;= 3 ? 1 : 0);               // doubled: 2.1 becomes 5
+        e[i] = 2 * A[i][2] - (type == 2 || type == 4 ? 1 : 0);  // doubled: 2.9 becomes 5
+    }
+    Arrays.sort(s);
+    Arrays.sort(e);
+
+    long disjoint = 0;
+    int ended = 0;                               // intervals that ended before this start
+    for (int start : s) {
+        while (ended &lt; n &amp;&amp; e[ended] &lt; start) ended++;
+        disjoint += ended;
+    }
+    return (long) n * (n - 1) / 2 - disjoint;    // all pairs minus the disjoint ones
+}</code></pre>
+<pre data-lg="py" hidden><code>from bisect import bisect_left
+
+def count_overlaps_fast(a: list[list[int]]) -&gt; int:
+    starts = [2 * s + (kind in (3, 4)) for kind, s, _ in a]        # 2.1 becomes 5
+    ends = sorted(2 * e - (kind in (2, 4)) for kind, _, e in a)    # 2.9 becomes 5
+    disjoint = sum(bisect_left(ends, s) for s in starts)           # ended before s
+    n = len(a)
+    return n * (n - 1) // 2 - disjoint                             # all pairs minus disjoint</code></pre>
+<pre data-lg="go" hidden><code>// needs: import "slices"
+func countOverlapsFast(a [][3]int) int {
+	n := len(a)
+	starts, ends := make([]int, n), make([]int, n)
+	for i, row := range a {
+		starts[i], ends[i] = 2*row[1], 2*row[2] // doubled, so a nudge is 1, not 0.1
+		if row[0] == 3 || row[0] == 4 {
+			starts[i]++
+		}
+		if row[0] == 2 || row[0] == 4 {
+			ends[i]--
+		}
+	}
+	slices.Sort(starts)
+	slices.Sort(ends)
+
+	disjoint, ended := 0, 0 // ended = intervals that ended before this start
+	for _, s := range starts {
+		for ended &lt; n &amp;&amp; ends[ended] &lt; s {
+			ended++
+		}
+		disjoint += ended
+	}
+	return n*(n-1)/2 - disjoint // all pairs minus the disjoint ones
+}</code></pre>
+    <ul class="why" data-lg="java">
+      <li>Doubled endpoints reach at most 2 × 10⁹ + 1, which just fits in an <code>int</code>. For timestamps in milliseconds use <code>long</code>.</li>
+      <li><code>(long) n * (n - 1)</code> casts before multiplying, so the product cannot overflow.</li>
+      <li>The <code>while</code> never moves backwards, so counting is O(N) after the two O(N log N) sorts.</li>
+    </ul>
+    <ul class="why" data-lg="py" hidden>
+      <li><code>kind in (3, 4)</code> is True or False, and adding it to a number adds 1 or 0.</li>
+      <li><code>bisect_left(ends, s)</code> returns how many ends are strictly smaller than s. <code>bisect_right</code> would also count ends equal to s, which do overlap.</li>
+    </ul>
+    <ul class="why" data-lg="go" hidden>
+      <li><code>slices.Sort</code> (Go 1.21+) works on any ordered type. The older <code>sort.Ints</code> handles only <code>[]int</code>, and <code>sort.Slice</code> needs a comparison function and is slower.</li>
+      <li><code>for ended &lt; n &amp;&amp; ends[ended] &lt; s</code> is how Go writes a while loop: a <code>for</code> with only a condition.</li>
+      <li><code>starts[i]++</code> changes the slice element in place. Changing <code>row</code> would not affect <code>a</code>, because <code>range</code> hands you a copy of each array.</li>
+    </ul>
+  </div>
+  </details>
+</div></section>
+
+<section class="band" id="recap"><div class="in">
+  <h2>The constraint tells you which complexity to aim for</h2>
+  <p>A useful rule of thumb is about 10⁸ simple steps per second. Put the largest N into each candidate complexity before writing any code.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Problem</th><th>Limit</th><th>What to carry through the loop</th><th>Time</th><th>Extra space</th></tr></thead>
+    <tbody>
+      <tr><td>Decreasing dishes</td><td>N ≤ 10⁵</td><td>Sum of the current run, and the best finished run</td><td>O(N)</td><td>O(1)</td></tr>
+      <tr><td>Rain water</td><td>Not in the notes</td><td>Tallest building seen on the near side</td><td>O(N)</td><td>O(1)</td></tr>
+      <tr><td>XOR pairs</td><td>N ≤ 4 × 10⁴, Q ≤ 100</td><td>How many numbers have the bit set</td><td>O(Q × N); homework O(Q + N)</td><td>O(1); homework 32 counters</td></tr>
+      <tr><td>Overlapping intervals</td><td>N ≤ 1000</td><td>Farthest start and nearest end of each pair</td><td>O(N²); sorted O(N log N)</td><td>O(N)</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const parse = s => s.split(/[\s,]+/).filter(Boolean).map(Number);
+const okInts = a => a.length > 0 && a.every(Number.isInteger);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cell = (v, cls, p, x) => `<span class="c ${cls || ''}"${p ? ` data-p="${p}"` : ''}${x !== undefined ? ` data-x="${x}"` : ''}>${v}</span>`;
+const players = [];
+
+function ctl(id, build, draw) {
+  const el = $(id), cap = el.querySelector('.cap'), pos = el.querySelector('.pos'), pb = el.querySelector('[data-a=play]');
+  let F = [], i = 0, t = null, saved = null;
+  const show = () => { draw(F[i]); cap.textContent = F[i].msg; pos.textContent = `Step ${i + 1} of ${F.length}`; };
+  const stop = () => { clearInterval(t); t = null; pb.textContent = 'Play'; };
+  el.querySelector('[data-a=prev]').addEventListener('click', () => { stop(); if (i > 0) { i--; show(); } });
+  el.querySelector('[data-a=next]').addEventListener('click', () => { stop(); if (i < F.length - 1) { i++; show(); } });
+  el.querySelector('[data-a=reset]').addEventListener('click', () => { stop(); i = 0; show(); });
+  pb.addEventListener('click', () => {
+    if (t) { stop(); return; }
+    if (i >= F.length - 1) { i = 0; show(); }
+    pb.textContent = 'Pause';
+    t = setInterval(() => { if (i >= F.length - 1) { stop(); return; } i++; show(); }, reduce ? 1400 : 850);
+  });
+  // on paper, show the finished state, then return to where the reader was
+  players.push({
+    end() { if (saved === null) { stop(); saved = i; i = F.length - 1; show(); } },
+    back() { if (saved !== null) { i = saved; saved = null; show(); } }
+  });
+  return x => { stop(); F = build(x); i = 0; show(); };
+}
+function wire(sec, input, go, fn) {
+  $(go).addEventListener('click', () => fn($(input).value));
+  $(input).addEventListener('keydown', e => { if (e.key === 'Enter') fn($(input).value); });
+  document.querySelectorAll(`#${sec} [data-c]`).forEach(b => b.addEventListener('click', () => fn(b.dataset.c)));
+  fn($(input).value);
+}
+
+/* ---------- decreasing dishes ---------- */
+function dishFrames(a) {
+  const F = []; let sum = a[0], ans = a[0], s = 0, best = null;
+  const push = (i, msg) => F.push({ a, i, s, sum, ans, best, msg });
+  push(0, `Start: sum = A[0] = ${a[0]} and ans = A[0] = ${a[0]}.`);
+  for (let i = 1; i < a.length; i++) {
+    if (a[i] < a[i - 1]) { sum += a[i]; push(i, `A[${i}] = ${a[i]} < ${a[i - 1]}: still decreasing, so sum becomes ${sum}.`); }
+    else {
+      const done = sum;
+      if (best === null || sum > ans) best = [s, i - 1];
+      ans = Math.max(ans, sum); sum = a[i]; s = i;
+      push(i, `A[${i}] = ${a[i]} ≥ ${a[i - 1]}: the run ends with sum ${done}. ans = ${ans}. A new run starts with sum = ${a[i]}.`);
+    }
+  }
+  const last = sum;
+  if (best === null || sum > ans) best = [s, a.length - 1];
+  const before = ans; ans = Math.max(ans, sum);
+  F.push({ a, i: -1, s: -1, sum, ans, best, msg: `End of array: return max(ans, sum) = max(${before}, ${last}) = ${ans}.` });
+  return F;
+}
+const loadDish = ctl('vDish', dishFrames, f => {
+  $('dC').innerHTML = f.a.map((v, i) => {
+    const run = f.s >= 0 && i >= f.s && i <= f.i, best = f.best && i >= f.best[0] && i <= f.best[1];
+    return cell(v, f.s < 0 ? (best ? 'on' : 'x') : run ? 'ok' : best ? 'pv' : '', i === f.i ? 'i' : '', i);
+  }).join('');
+  $('dS').textContent = f.sum; $('dA').textContent = f.ans;
+});
+wire('vDish', 'inDish', 'goDish', str => {
+  const a = parse(str), err = $('errDish');
+  if (!okInts(a) || a.some(x => x < 0 || x > 1e5)) { err.textContent = 'Enter whole numbers from 0 to 100,000, separated by commas.'; return; }
+  if (a.length > 16) { err.textContent = 'Keep it to 16 numbers or fewer.'; return; }
+  err.textContent = ''; $('inDish').value = a.join(', '); loadDish(a);
+});
+
+/* ---------- rain water ---------- */
+function rainFrames(a) {
+  const n = a.length, F = [], w = Array(n).fill(null), rows = [];
+  let m = -1, h = 0, lm = 0, rm = 0, water = 0;
+  const push = (cur, side, msg) => F.push({ a, w: [...w], rows: [...rows], m, cur, side, lm, rm, water, msg });
+  push(-1, 'L', 'Which building is the tallest? Scan once to find it.');
+  a.forEach((x, i) => { if (x > h) { h = x; m = i; } });
+  if (m < 0) { push(-1, 'L', 'Every height is 0, so no water is trapped.'); return F; }
+  push(m, 'L', `Tallest building: height ${h} at index ${m}. Water on its left depends only on leftMax, water on its right only on rightMax.`);
+  for (let i = 0; i < m; i++) {
+    lm = Math.max(lm, a[i]); w[i] = lm - a[i]; water += w[i]; rows.push(['L', i, a[i], lm, w[i]]);
+    push(i, 'L', `Left side, i = ${i}: leftMax = ${lm}, so water += ${lm} − ${a[i]} = ${w[i]}. Total ${water}.`);
+  }
+  for (let j = n - 1; j > m; j--) {
+    rm = Math.max(rm, a[j]); w[j] = rm - a[j]; water += w[j]; rows.push(['R', j, a[j], rm, w[j]]);
+    push(j, 'R', `Right side, i = ${j}: rightMax = ${rm}, so water += ${rm} − ${a[j]} = ${w[j]}. Total ${water}.`);
+  }
+  push(-1, 'E', `Done: ${water} unit${water === 1 ? '' : 's'} of water, in O(N) time and O(1) space.`);
+  return F;
+}
+const loadRain = ctl('vRain', rainFrames, f => {
+  const top = Math.max(1, ...f.a);
+  $('rSky').innerHTML = f.a.map((v, i) => `<div class="col${i === f.cur ? ' cur' : ''}${i === f.m ? ' max' : ''}"><div class="air">${f.w[i] ? `<i class="wt" style="height:${f.w[i] / top * 100}%"><b>${f.w[i]}</b></i>` : ''}<i class="bd" style="height:${v / top * 100}%"></i></div><span>${v}</span><small>${i}</small></div>`).join('');
+  $('rL').textContent = f.lm; $('rR').textContent = f.rm; $('rW').textContent = f.water;
+  $('rTh').textContent = f.side === 'E' ? 'leftMax / rightMax' : f.side === 'R' ? 'rightMax' : 'leftMax';
+  const shown = f.side === 'E' ? f.rows : f.rows.filter(r => r[0] === f.side);
+  $('rTab').innerHTML = shown.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4] ? 'k' : ''}">${r[3]} − ${r[2]} = ${r[4]}</td></tr>`).join('') || '<tr><td colspan="4">Press Step or Play to fill this in.</td></tr>';
+});
+wire('vRain', 'inRain', 'goRain', str => {
+  const a = parse(str), err = $('errRain');
+  if (!okInts(a) || a.some(x => x < 0 || x > 50)) { err.textContent = 'Enter heights from 0 to 50, separated by commas.'; return; }
+  if (a.length > 16) { err.textContent = 'Keep it to 16 buildings or fewer.'; return; }
+  err.textContent = ''; $('inRain').value = a.join(', '); loadRain(a);
+});
+
+/* ---------- xor pairs ---------- */
+let bit = 0, xa = [];
+const bin = (v, w) => v.toString(2).padStart(w, '0');
+function xorDraw() {
+  const w = Math.max(4, ...xa.map(v => v.toString(2).length));
+  if (bit >= w) bit = 0;
+  $('xBits').innerHTML = Array.from({ length: w }, (_, k) => `<button data-b="${k}" aria-pressed="${k === bit}">${k}</button>`).join('');
+  const has = v => (v >> bit) & 1, cls = k => k === bit ? ' class="hit"' : '';
+  $('xTab').innerHTML = `<thead><tr><th>A</th>${Array.from({ length: w }, (_, j) => `<th${cls(w - 1 - j)}>bit ${w - 1 - j}</th>`).join('')}</tr></thead><tbody>${xa.map(v => `<tr><th>${v}</th>${[...bin(v, w)].map((d, j) => `<td${cls(w - 1 - j)}>${d === '1' ? '<b>1</b>' : '0'}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const S = xa.filter(has), U = xa.filter(v => !has(v));
+  $('xSl').textContent = `Bit ${bit} set: ${S.length}`; $('xUl').textContent = `Bit ${bit} unset: ${U.length}`;
+  $('xS').innerHTML = S.map(v => cell(v, 'on')).join('') || '<span class="none">none</span>';
+  $('xU').innerHTML = U.map(v => cell(v, 'ok')).join('') || '<span class="none">none</span>';
+  $('xRes').textContent = `${S.length} × ${U.length} = ${S.length * U.length} pair${S.length * U.length === 1 ? '' : 's'}`;
+  const P = [];
+  for (let i = 0; i < xa.length; i++) for (let j = i + 1; j < xa.length; j++) {
+    const d = bin(xa[i] ^ xa[j], w), p = w - 1 - bit;
+    P.push(`<div class="${d[p] === '1' ? 'yes' : 'no'}">${xa[i]} ^ ${xa[j]} = ${d.slice(0, p)}<b>${d[p]}</b>${d.slice(p + 1)}</div>`);
+  }
+  $('xPairs').innerHTML = P.join('') || '<div>Only one number, so no pairs.</div>';
+}
+$('xBits').addEventListener('click', e => {
+  const b = e.target.closest('[data-b]'); if (!b) return;
+  bit = +b.dataset.b; xorDraw(); $('xBits').querySelector(`[data-b="${bit}"]`).focus();
+});
+wire('vXor', 'inXor', 'goXor', str => {
+  const a = parse(str), err = $('errXor');
+  if (!okInts(a) || a.some(x => x < 0 || x > 255)) { err.textContent = 'Enter whole numbers from 0 to 255, separated by commas.'; return; }
+  if (a.length > 8) { err.textContent = 'Keep it to 8 numbers or fewer so every pair fits.'; return; }
+  err.textContent = ''; $('inXor').value = a.join(', '); xa = a; xorDraw();
+});
+
+/* ---------- intervals ---------- */
+let iv = [], pick = 0;
+const fmt = x => String(+x.toFixed(1));
+function ivDraw() {
+  const lo = Math.min(...iv.map(v => v.s)), hi = Math.max(...iv.map(v => v.e)), span = hi - lo;
+  const at = x => 4 + (x - lo) / span * 92;
+  const P = [];
+  iv.forEach((p, i) => iv.forEach((q, j) => { if (j > i) { const s = Math.max(p.l, q.l), e = Math.min(p.r, q.r); P.push({ i, j, s, e, ok: s <= e }); } }));
+  if (pick >= P.length) pick = 0;
+  const c = P[pick], ticks = [...new Set(iv.flatMap(v => [v.s, v.e]))].sort((x, y) => x - y);
+  // drop tick labels that would collide
+  const kept = []; ticks.forEach(x => { if (!kept.length || at(x) - at(kept[kept.length - 1]) >= 7) kept.push(x); });
+  $('iLine').innerHTML = iv.map((v, k) => {
+    const on = c && (k === c.i || k === c.j), so = v.t < 3, eo = v.t % 2 === 1;
+    return `<div class="lane${c && !on ? ' dim' : ''}"><span class="nm">${so ? '[' : '('}${v.s}, ${v.e}${eo ? ']' : ')'} → ${fmt(v.l)} to ${fmt(v.r)}</span><i class="seg" style="left:${at(v.s)}%;width:${at(v.e) - at(v.s)}%"></i><i class="dot${so ? '' : ' o'}" style="left:${at(v.s)}%"></i><i class="dot${eo ? '' : ' o'}" style="left:${at(v.e)}%"></i></div>`;
+  }).join('') + (c && c.ok ? `<div class="ov" style="left:${at(Math.max(iv[c.i].s, iv[c.j].s))}%;width:${at(Math.min(iv[c.i].e, iv[c.j].e)) - at(Math.max(iv[c.i].s, iv[c.j].s))}%"></div>` : '') +
+    `<div class="axis">${kept.map(x => `<span style="left:${at(x)}%">${x}</span>`).join('')}</div>`;
+  $('iPairs').innerHTML = P.map((p, k) => `<button data-k="${k}" aria-pressed="${k === pick}" class="${p.ok ? 'yes' : 'no'}">${p.i + 1} and ${p.j + 1}: ${fmt(p.s)} ${p.ok ? '≤' : '>'} ${fmt(p.e)} <b>${p.ok ? 'overlap' : 'no overlap'}</b></button>`).join('');
+  const total = P.filter(p => p.ok).length;
+  $('iRes').textContent = `${total} overlapping pair${total === 1 ? '' : 's'}`;
+  if (!c) { $('iCap').textContent = 'One interval, so there are no pairs.'; return; }
+  const p = iv[c.i], q = iv[c.j];
+  $('iCap').textContent = `Intervals ${c.i + 1} and ${c.j + 1}: farthest start max(${fmt(p.l)}, ${fmt(q.l)}) = ${fmt(c.s)}, nearest end min(${fmt(p.r)}, ${fmt(q.r)}) = ${fmt(c.e)}. ${c.ok ? (c.s === c.e ? `They touch at the single point ${fmt(c.s)}, which both include, so they overlap.` : 'Start ≤ end, so they overlap.') : 'Start > end, so they do not overlap.'}`;
+}
+$('iPairs').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  pick = +b.dataset.k; ivDraw(); $('iPairs').querySelector(`[data-k="${pick}"]`).focus();
+});
+wire('vIv', 'inIv', 'goIv', str => {
+  const a = parse(str.replace(/[\[\]();]/g, ' ')), err = $('errIv');
+  if (!okInts(a) || a.length % 3) { err.textContent = 'Enter rows of three whole numbers: [type, start, end], [type, start, end].'; return; }
+  const v = [];
+  for (let k = 0; k < a.length; k += 3) v.push({ t: a[k], s: a[k + 1], e: a[k + 2] });
+  if (v.some(x => x.t < 1 || x.t > 4 || x.s < 1 || x.s >= x.e || x.e > 1e9)) { err.textContent = 'Type must be 1 to 4, and 1 ≤ start < end ≤ 1,000,000,000.'; return; }
+  if (v.length > 5) { err.textContent = 'Keep it to 5 intervals or fewer.'; return; }
+  v.forEach(x => { x.l = x.s + (x.t >= 3 ? 0.1 : 0); x.r = x.e - (x.t % 2 === 0 ? 0.1 : 0); });
+  err.textContent = ''; $('inIv').value = v.map(x => `[${x.t}, ${x.s}, ${x.e}]`).join(', '); iv = v; pick = 0; ivDraw();
+});
+
+/* ---------- code tabs ---------- */
+let lang = 'java';
+// sortLang is shared with the other notes, which have no Go tab, so Go is remembered separately
+try { lang = localStorage.getItem('notesGo') ? 'go' : localStorage.getItem('sortLang') || 'java'; } catch (_) {}
+if (!['java', 'py', 'go'].includes(lang)) lang = 'java';
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('[data-lg]').forEach(x => { x.hidden = x.dataset.lg !== l; });
+  document.querySelectorAll('.tabs [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  try {
+    if (l === 'go') localStorage.setItem('notesGo', '1');
+    else { localStorage.removeItem('notesGo'); localStorage.setItem('sortLang', l); }
+  } catch (_) {}
+}
+document.querySelectorAll('.tabs [data-lang]').forEach(b => b.addEventListener('click', () => {
+  const y = b.getBoundingClientRect().top; setLang(b.dataset.lang); scrollBy(0, b.getBoundingClientRect().top - y);
+}));
+document.querySelectorAll('.tabs .cp').forEach(b => b.addEventListener('click', async () => {
+  const pre = b.closest('.code').querySelector(`pre[data-lg="${lang}"]`);
+  try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+}));
+setLang(lang);
+
+/* ---------- print: finished visuals, homework opened ---------- */
+let opened = [];
+addEventListener('beforeprint', () => {
+  players.forEach(p => p.end());
+  opened = [...document.querySelectorAll('details:not([open])')]; opened.forEach(d => { d.open = true; });
+});
+addEventListener('afterprint', () => { players.forEach(p => p.back()); opened.forEach(d => { d.open = false; }); });
+}
+</script>
+{% include footer.html %}
+</body>
+</html>
